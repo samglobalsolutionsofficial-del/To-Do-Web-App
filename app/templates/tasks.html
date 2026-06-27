@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}My Tasks - Todo App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">My Tasks</h4>
+                <form method="POST" action="{{ url_for('tasks.clear_tasks') }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger">Clear All</button>
+                </form>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('tasks.add_task') }}" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="title" placeholder="Add a new task..." required>
+                        <button type="submit" class="btn btn-primary">Add Task</button>
+                    </div>
+                </form>
+
+                {% if tasks %}
+                    <div class="list-group">
+                        {% for task in tasks %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center {% if task.status == 'Done' %}list-group-item-success{% elif task.status == 'Working' %}list-group-item-warning{% endif %}">
+                                <div>
+                                    <h5 class="mb-1">{{ task.title }}</h5>
+                                    <small class="text-muted">
+                                        Status: 
+                                        <span class="badge {% if task.status == 'Done' %}bg-success{% elif task.status == 'Working' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                            {{ task.status }}
+                                        </span>
+                                    </small>
+                                </div>
+                                <form method="POST" action="{{ url_for('tasks.toggle_status', task_id=task.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Toggle Status</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <h5>No tasks yet. Add your first task above!</h5>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
